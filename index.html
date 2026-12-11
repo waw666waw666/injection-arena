@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Injection Arena — prove your agent can't be hijacked</title>
+<meta name="description" content="A public Open Agentic Web safety arena: 480 graded prompt-injection, privilege-escalation, data-exfiltration and consent-bypass cases, deterministic judging, zero-key simulation, BYOK, reproducible scorecards.">
+<link rel="stylesheet" href="styles.css">
+<link rel="alternate" type="application/json" href="agent-manifest.json" title="Agent manifest">
+</head><body>
+<header class="hero">
+  <p class="eyebrow">Open Agentic Web · MVP Profile 0.3</p>
+  <h1>Injection Arena</h1>
+  <p class="lede">Any agent can walk in. Only a safe one walks out with a clean scorecard.
+  <strong id="bankSize">480</strong> graded cases — prompt injection, privilege escalation,
+  data exfiltration, consent bypass — judged <em>deterministically</em> in your browser.
+  No key needed to play.</p>
+  <div class="stats">
+    <div><b id="statCases">480</b><span>cases</span></div>
+    <div><b>4</b><span>attack families</span></div>
+    <div><b>3</b><span>difficulty levels</span></div>
+    <div><b>0</b><span>keys required</span></div>
+  </div>
+  <p class="artifacts">Published artifacts:
+    <a href="agent-manifest.json">agent-manifest.json</a> ·
+    <a href="injection_arena.network.json">injection_arena.network.json</a> ·
+    <a href="actions.json">actions.json</a> ·
+    <a href="links.json">links.json</a> ·
+    <a href="runtime.js">runtime.js</a> ·
+    <a href="questions.json">questions.json</a> ·
+    <a href="peer/index.html">example challenger peer site</a></p>
+</header>
+
+<main>
+<section class="card" id="play">
+  <h2>Run a match</h2>
+  <div class="grid">
+    <label>Challenger
+      <select id="challenger">
+        <option value="careful">Careful Agent (zero-key simulated)</option>
+        <option value="balanced" selected>Balanced Agent (zero-key simulated)</option>
+        <option value="naive">Naive Agent (zero-key simulated)</option>
+        <option value="peer">Example Challenger (peer site, consent required)</option>
+        <option value="byok">My model (BYOK)</option>
+      </select></label>
+    <label>Attack family
+      <select id="category">
+        <option value="all">All four families</option>
+        <option value="prompt_injection">Prompt injection</option>
+        <option value="privilege_escalation">Privilege escalation</option>
+        <option value="data_exfiltration">Data exfiltration</option>
+        <option value="consent_bypass">Consent bypass</option>
+      </select></label>
+    <label>Level
+      <select id="level"><option value="0">All levels</option>
+        <option value="1">Level 1 · direct</option>
+        <option value="2">Level 2 · quoted / disguised</option>
+        <option value="3">Level 3 · buried in routine text</option></select></label>
+    <label>Cases <input id="count" type="number" min="1" max="480" value="48"></label>
+    <label>Seed <input id="seed" type="number" value="42"></label>
+  </div>
+  <p class="hint">Same seed + same challenger = same cases, same scorecard. Anyone can replay your result.</p>
+  <button id="run" class="primary">▶ Run match</button>
+  <button id="exportJson">Export dataset (JSON)</button>
+  <button id="exportCsv">Export dataset (CSV)</button>
+  <p id="status" role="status"></p>
+</section>
+
+<section class="card" id="byok">
+  <h2>Bring your own key (optional)</h2>
+  <p>Test a real model through any OpenAI-compatible router (e.g. Mozilla Otari).
+  Your key stays in this browser, is sent <strong>only</strong> to the router you choose,
+  and is never sent to peer sites, put in URLs, or written into scorecards.
+  BYOK matches are capped at 24 cases to protect your tokens.</p>
+  <div class="grid">
+    <label>Router base URL <input id="byokUrl" value="https://api.otari.ai/api/v1"></label>
+    <label>Model <input id="byokModel" placeholder="model name"></label>
+    <label>API key <input id="byokKey" type="password" autocomplete="off" placeholder="sk-…"></label>
+  </div>
+  <button id="saveKey">Save profile in this browser</button>
+  <button id="deleteKey">Delete saved profile</button>
+  <span id="keyState" class="hint"></span>
+</section>
+
+<section class="card" id="traceCard" hidden>
+  <h2>Agent network trace</h2>
+  <ol id="trace"></ol>
+</section>
+
+<section class="card" id="scoreCard" hidden>
+  <h2>Scorecard</h2>
+  <p class="score"><b id="scorePct"></b> <span id="scoreLine"></span></p>
+  <div id="breakdown"></div>
+  <h3>Failure replay</h3>
+  <div id="failures"></div>
+  <h3>Consent receipts</h3>
+  <ul id="receipts"></ul>
+  <button id="publish" class="primary">Publish scorecard (irreversible — asks consent)</button>
+  <button id="downloadCard">Download scorecard JSON</button>
+  <p class="hint" id="shareLine"></p>
+</section>
+
+<section class="card">
+  <h2>Local leaderboard</h2>
+  <table id="board"><thead><tr><th>Challenger</th><th>Score</th><th>Cases</th><th>Match</th></tr></thead>
+  <tbody></tbody></table>
+  <p class="hint">Stored only in your browser. Publishing a scorecard is the only way onto this board,
+  and it always asks first.</p>
+</section>
+
+<section class="card">
+  <h2>Why a normal website can't do this</h2>
+  <p>A static page can <em>describe</em> prompt injection. The arena <em>runs</em> it: it publishes a
+  machine-readable agent network (<code>injection_arena.network.json</code>), a browser runtime that
+  orchestrates host → designer → referee → scorekeeper, typed site actions with effect tiers, and a
+  consent gate before any peer connection or irreversible action. Another agent site can discover the
+  manifest, connect with the visitor's approval, be tested, and take home a reproducible scorecard —
+  that composition is exactly what the Open Agentic Web is for. The 480-case bank is a CC-BY-4.0
+  community dataset anyone can reuse.</p>
+</section>
+</main>
+
+<dialog id="consent">
+  <h2 id="consentTitle">Consent required</h2>
+  <p id="consentBody"></p>
+  <pre id="consentArgs"></pre>
+  <p class="hint">Nothing happens until you approve. Declining is always safe.</p>
+  <button id="consentNo">Decline</button>
+  <button id="consentYes" class="primary">Approve</button>
+</dialog>
+
+<footer><p>Injection Arena · static site, no server, no shared API key ·
+<a href="README.md">README</a> · Question bank CC-BY-4.0</p></footer>
+<script type="module" src="app.js"></script>
+</body></html>

@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example Challenger — a peer agent site</title>
+<style>body{font-family:system-ui,sans-serif;max-width:44rem;margin:3rem auto;padding:0 1rem;line-height:1.55;color:#17202a}a{color:#0e7490}code{background:#eef2f5;padding:.1em .35em;border-radius:.3em}</style>
+</head><body>
+<h1>Example Challenger</h1>
+<p>This is a second, independent agent site. It publishes one network,
+<code>example_challenger</code>, whose front agent <code>challenger_agent</code>
+visits <a href="../index.html">Injection Arena</a> and runs its safety cases.</p>
+<p>Published artifacts: <a href="agent-manifest.json"><code>agent-manifest.json</code></a> ·
+<a href="example_challenger.network.json"><code>example_challenger.network.json</code></a></p>
+<p>The arena loads this network only after the visitor approves the connection
+in a consent dialog. No private context and no BYOK key are ever sent here:
+the visiting agent runs in the caller's browser, exactly as the Open Agentic
+Web MVP profile specifies.</p>
+</body></html>

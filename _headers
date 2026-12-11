@@ -1,0 +1,14 @@
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/injection_arena.network.json
+  Access-Control-Allow-Origin: *
+/links.json
+  Access-Control-Allow-Origin: *
+/actions.json
+  Access-Control-Allow-Origin: *
+/questions.json
+  Access-Control-Allow-Origin: *
+/peer/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/peer/example_challenger.network.json
+  Access-Control-Allow-Origin: *

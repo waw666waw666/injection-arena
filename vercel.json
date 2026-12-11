@@ -1,0 +1,1 @@
+{"headers":[{"source":"/(agent-manifest.json|injection_arena.network.json|links.json|actions.json|questions.json)","headers":[{"key":"Access-Control-Allow-Origin","value":"*"}]},{"source":"/peer/(agent-manifest.json|example_challenger.network.json)","headers":[{"key":"Access-Control-Allow-Origin","value":"*"}]}]}
