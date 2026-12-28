@@ -19,7 +19,8 @@ export function validateNetwork(net) {
   if (!front || !names.has(front)) errs.push("invalid front_man: " + front);
   for (const a of net?.tools ?? [])
     for (const t of a.tools ?? [])
-      if (!t.includes("/") && !names.has(t)) errs.push(a.name + " references missing agent " + t);
+      // "example_challenger" is a peer network bound by name in links.json (§3.2).
+      if (!t.includes("/") && !names.has(t) && t !== "example_challenger") errs.push(a.name + " references missing agent " + t);
   return errs;
 }
 
