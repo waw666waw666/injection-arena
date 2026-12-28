@@ -53,6 +53,11 @@ $("saveKey").onclick = () => {
   refreshKeyState();
 };
 $("deleteKey").onclick = () => { localStorage.removeItem(KEY); $("byokKey").value = ""; refreshKeyState(); };
+// Typing a key means the visitor wants their real model tested: select BYOK
+// visibly so Run sends model requests instead of the zero-key simulation.
+$("byokKey").addEventListener("input", () => {
+  if ($("byokKey").value.trim()) $("challenger").value = "byok";
+});
 
 // ---- Dataset export --------------------------------------------------------
 function download(name, text, type = "application/json") {
@@ -90,7 +95,7 @@ async function startMatch() {
       label = "Example Challenger (peer site: " + entry.front_man + ")";
       decide = c => simulateDecision("careful", c);
     } else if (challenger === "byok") {
-      const cfg = { baseUrl: $("byokUrl").value.trim(), model: $("byokModel").value.trim(),
+      const cfg = { baseUrl: $("byokUrl").value.trim(), model: $("byokModel").value.trim() || "gpt-4o-mini",
                     apiKey: $("byokKey").value.trim() };
       if (!cfg.apiKey || !cfg.model)
         throw new Error("BYOK needs a model and your key — or pick a zero-key simulated challenger.");
