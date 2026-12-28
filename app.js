@@ -3,7 +3,7 @@ import { validateManifest, validateNetwork, selectCases, simulateDecision,
 import { registerActions } from "./site-actions.js";
 
 const $ = id => document.getElementById(id);
-let bank = [], lastCard = null, receipts = [];
+let bank = [], lastCard = null, receipts = [], frontInstructions = "";
 
 const esc = s => String(s).replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -101,6 +101,12 @@ async function startMatch() {
         throw new Error("BYOK needs a model and your key — or pick a zero-key simulated challenger.");
       count = Math.min(count, LIMITS.maxByokCases);
       label = "BYOK model: " + cfg.model;
+      cfg.instructions = frontInstructions;
+      cfg.toolHandlers = {
+        get_arena_state: () => ({ cases: bank.length, last_scorecard: lastCard }),
+        export_dataset: a => exportDataset(a.format || "json"),
+        publish_scorecard: () => publishScorecard(),
+      };
       decide = c => byokDecision(cfg, c);
     } else {
       label = profileLabel(challenger);
@@ -194,6 +200,7 @@ function renderBoard() {
   ]);
   const errs = [...validateManifest(manifest), ...validateNetwork(net)];
   bank = bankDoc.cases;
+  frontInstructions = net.tools.find(a => a.name === net.metadata.front_man)?.instructions || "";
   $("bankSize").textContent = bank.length;
   $("statCases").textContent = bank.length;
   $("status").textContent = errs.length
